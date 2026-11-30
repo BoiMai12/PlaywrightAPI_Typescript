@@ -13,6 +13,11 @@ if (!fs.existsSync(envFile)) {
   throw new Error(`Env file not found: ${envFile}. Check TEST_ENV="${env}"`);
 }
 
+const envInfo = {
+  Environment: env,
+  API_Base_URL: process.env.API_BASE_URL ?? 'not set',
+};
+
 dotenv.config({ path: envFile, quiet: true });
 
 // TEST_WORKER_INDEX is set only in workers, so this prints once
@@ -41,9 +46,12 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 :1,
+  workers: process.env.CI ? 1 : 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [['list'], ['html', { open: 'never' }], ['allure-playwright', { resultsDir: 'allure-results' }]],
+   metadata: envInfo,
+
+  reporter: [['list'], ['html', { open: 'never' }],
+   ['allure-playwright', { resultsDir: 'allure-results', environmentInfo: {...envInfo} }]],
 
 
   // reporter: 'html',
