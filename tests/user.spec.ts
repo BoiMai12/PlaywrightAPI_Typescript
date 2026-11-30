@@ -9,12 +9,12 @@ test.describe(`Verify User API`, async () => {
         // // console.log('Request Method:', res.request().method());
         // console.log('Response Status:', res.status());
         // console.log('Response Body:', await res.text());
-        expect(res.status()).toBe(200);
+        expect(res.status(), 'Status code is 200').toBe(200);
 
         const body = await res.json();
 
-        expect(body.id).toBe(1);
-        expect(body.firstName).toEqual(expect.any(String));
+        expect(body.id, 'get correct userId').toBe(1);
+        expect(body.firstName, 'userName should be a string').toEqual(expect.any(String));
     });
 
     test('API-02 Create a user',{tag: ['@regression', '@smoke']}, async ({ userClient }) => {
@@ -35,10 +35,10 @@ test.describe(`Verify User API`, async () => {
         // // console.log('Request Method:', res.request().method());
         // console.log('Response Status:', res.status());
         // console.log('Response Body:', await res.text());
-        expect(res.status()).toBe(201);
+        expect(res.status(),'Status code is 201').toBe(201);
 
         const body = await res.json();
-        expect(body.firstName).toEqual(payload.firstName);
+        expect(body.firstName, 'FirstName shoule be equal ${payload.userName}').toEqual(payload.firstName);
     });
 
     test('API-03 Create a user and get Ids', {tag: '@regression'}, async ({ userClient }) => {

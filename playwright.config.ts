@@ -1,13 +1,30 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv'
+import fs from 'fs';
 
-const environment = process.env.TEST_ENV || 'staging';
+
+const env = process.env.TEST_ENV || 'staging';
+const envFile = `ENV/.env.${env}`;
 
 
-dotenv.config({
-  path: `ENV/.env.${environment}`
-});
 
+// Print only in the main process, not in every worker
+if (!fs.existsSync(envFile)) {
+  throw new Error(`Env file not found: ${envFile}. Check TEST_ENV="${env}"`);
+}
+
+const envInfo = {
+  Environment: env,
+  API_Base_URL: process.env.API_BASE_URL ?? 'not set',
+};
+
+dotenv.config({ path: envFile, quiet: true });
+
+// TEST_WORKER_INDEX is set only in workers, so this prints once
+if (!process.env.TEST_WORKER_INDEX) {
+  console.log(`🌍 Running tests on: ${env.toUpperCase()} (${envFile})`);
+  console.log(`🔗 Base URL: ${process.env.API_BASE_URL}`);
+}
 
 /**
  * Read environment variables from file.
@@ -29,9 +46,13 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 1 : 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-    reporter: [['list'], ['html', { open: 'never' }]],
+   metadata: envInfo,
+
+  reporter: [['list'], ['html', { open: 'never' }],
+   ['allure-playwright', { resultsDir: 'allure-results', environmentInfo: {...envInfo} }]],
+
 
   // reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
@@ -45,7 +66,7 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
-       {
+    {
       name: 'api',
       testMatch: '**/*.spec.ts',
       use: {
